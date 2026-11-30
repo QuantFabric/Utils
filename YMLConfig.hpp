@@ -346,6 +346,8 @@ static void CalculateTick(const MarketCenterConfig& config, MarketData::TFutureM
 struct XTraderConfig
 {
     string Product;
+    string TradeServerIP;
+    unsigned int TradeServerPort;
     string Broker;
     string BrokerID;
     string Account;
@@ -379,6 +381,8 @@ static bool LoadXTraderConfig(const char *yml, XTraderConfig& ret, string& out)
         YAML::Node config = YAML::LoadFile(yml);
         YAML::Node sourceConfig = config["XTraderConfig"];
         ret.Product = sourceConfig["Product"].as<string>();
+        ret.TradeServerIP = sourceConfig["TradeServerIP"].as<string>();
+        ret.TradeServerPort = sourceConfig["TradeServerPort"].as<unsigned int>();
         ret.Broker = sourceConfig["Broker"].as<string>();
         ret.BrokerID = sourceConfig["BrokerID"].as<string>();
         ret.BusinessType = sourceConfig["BusinessType"].as<int>();
