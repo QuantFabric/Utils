@@ -14,7 +14,7 @@ public:
     {
         errorString.clear();
         T* ret = NULL;
-        void* handler = dlopen(soPlugin.c_str(), RTLD_LAZY);
+        void* handler = dlopen(soPlugin.c_str(), RTLD_LAZY | RTLD_NODELETE);
         if(NULL == handler)
         {
             errorString = dlerror();
