@@ -10,7 +10,7 @@
 #include <unordered_map>
 #include <unistd.h>
 #include "Logger.h"
-#include "LockFreeQueue.hpp"
+#include "PerfUtil.hpp"
 #include "PackMessage.hpp"
 #include "phmap.h"
 #include <shared_mutex>
@@ -43,7 +43,7 @@ protected:
     static En_HP_HandleResult __stdcall OnClose(HP_Server pSender, HP_CONNID dwConnID, En_HP_SocketOperation enOperation, int iErrorCode);
     static En_HP_HandleResult __stdcall OnShutdown(HP_Server pSender);
 public:
-    static Utils::LockFreeQueue<Message::PackMessage> m_PackMessageQueue;
+    static PerfUtil::LockFreeQueue<Message::PackMessage> m_PackMessageQueue;
     typedef phmap::parallel_flat_hash_map<HP_CONNID, Connection, phmap::priv::hash_default_hash<HP_CONNID>,
                                      phmap::priv::hash_default_eq<HP_CONNID>,
                                      std::allocator<std::pair<const HP_CONNID, Connection>>, 8, std::shared_mutex>

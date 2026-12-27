@@ -1,3 +1,7 @@
+#include "TimeUtil.hpp"
+
+#include "StringUtil.hpp"
+
 #include "Util.hpp"
 
 #include <atomic>
@@ -75,56 +79,56 @@ void CheckSplit(const char *input, const char *delimiter,
                 const char *message)
 {
     std::vector<std::string> actual;
-    Utils::Split(input, delimiter, actual);
+    StringUtil::Split(input, delimiter, actual);
     Check(actual == expected, message);
 }
 
 void TestTimeFormatting()
 {
-    Check(IsTimestamp(Utils::getCurrentTimeSec(), 0),
+    Check(IsTimestamp(TimeUtil::GetCurrentTimeSec(), 0),
           "current second timestamp format");
-    Check(IsTimestamp(Utils::getCurrentTimeMs(), 3),
+    Check(IsTimestamp(TimeUtil::GetCurrentTimeMs(), 3),
           "current millisecond timestamp format");
-    Check(IsTimestamp(Utils::getCurrentTimeUs(), 6),
+    Check(IsTimestamp(TimeUtil::GetCurrentTimeUs(), 6),
           "current microsecond timestamp format");
-    Check(IsTimestamp(Utils::getCurrentTimeNs(), 9),
+    Check(IsTimestamp(TimeUtil::GetCurrentTimeNs(), 9),
           "current nanosecond timestamp format");
-    Check(IsDay(Utils::getCurrentDay()), "current day format");
-    Check(IsNumberDay(Utils::getCurrentNumberDay()),
+    Check(IsDay(TimeUtil::GetCurrentDay()), "current day format");
+    Check(IsNumberDay(TimeUtil::GetCurrentNumberDay()),
           "current number day format");
 
-    int todaySeconds = Utils::getCurrentTodaySec();
+    int todaySeconds = TimeUtil::GetCurrentTodaySec();
     Check(todaySeconds >= 0 && todaySeconds < 24 * 3600,
           "current seconds of day range");
 }
 
 void TestTimeParsing()
 {
-    Check(Utils::getTimeStampMs("00:00:00.000") == 0,
+    Check(TimeUtil::GetTimeStampMs("00:00:00.000") == 0,
           "millisecond timestamp at midnight");
-    Check(Utils::getTimeStampMs("01:02:03.004") == 3723004,
+    Check(TimeUtil::GetTimeStampMs("01:02:03.004") == 3723004,
           "millisecond timestamp value");
-    Check(Utils::getTimeStampMs("00:00:00.1") == 1,
+    Check(TimeUtil::GetTimeStampMs("00:00:00.1") == 1,
           "millisecond parser preserves suffix integer semantics");
-    Check(Utils::getTimeStampUs("12:00:00.123456") == 43200123456L,
+    Check(TimeUtil::GetTimeStampUs("12:00:00.123456") == 43200123456L,
           "microsecond timestamp avoids integer overflow");
-    Check(Utils::getTimeStampUs("23:59:59.999999") == 86399999999L,
+    Check(TimeUtil::GetTimeStampUs("23:59:59.999999") == 86399999999L,
           "microsecond timestamp near end of day");
-    Check(Utils::getTimeStampMs("invalid") == -1,
+    Check(TimeUtil::GetTimeStampMs("invalid") == -1,
           "invalid millisecond timestamp");
-    Check(Utils::getTimeStampUs("invalid") == -1,
+    Check(TimeUtil::GetTimeStampUs("invalid") == -1,
           "invalid microsecond timestamp");
-    Check(Utils::getTimeStampMs(NULL) == -1,
+    Check(TimeUtil::GetTimeStampMs(NULL) == -1,
           "null millisecond timestamp");
-    Check(Utils::getTimeStampUs(NULL) == -1,
+    Check(TimeUtil::GetTimeStampUs(NULL) == -1,
           "null microsecond timestamp");
 
-    Check(Utils::TimeDiffUs("01:00:00.000000", "01:00:00.000001") == 1,
+    Check(TimeUtil::TimeDiffUs("01:00:00.000000", "01:00:00.000001") == 1,
           "microsecond time difference");
-    Check(Utils::TimeDiffUs("23:59:59.900000", "00:00:00.100000") ==
+    Check(TimeUtil::TimeDiffUs("23:59:59.900000", "00:00:00.100000") ==
               -86399800000LL,
           "cross-midnight difference preserves existing arithmetic");
-    Check(Utils::TimeDiffUs("invalid", "00:00:00.000000") == -1,
+    Check(TimeUtil::TimeDiffUs("invalid", "00:00:00.000000") == -1,
           "invalid microsecond time difference");
 
     struct tm expectedTime = {};
@@ -132,48 +136,48 @@ void TestTimeParsing()
                    &expectedTime) != NULL,
           "build expected calendar time");
     time_t expectedEpoch = mktime(&expectedTime);
-    Check(Utils::getTimeStamp("2024-01-02 03:04:05") ==
+    Check(TimeUtil::GetTimeStamp("2024-01-02 03:04:05") ==
               static_cast<unsigned long>(expectedEpoch),
           "calendar timestamp");
-    Check(Utils::getTimeStamp("invalid") == 0,
+    Check(TimeUtil::GetTimeStamp("invalid") == 0,
           "invalid calendar timestamp");
-    Check(Utils::getTimeStamp(NULL) == 0,
+    Check(TimeUtil::GetTimeStamp(NULL) == 0,
           "null calendar timestamp");
 }
 
 void TestStringHelpers()
 {
     std::string right = "ab";
-    Utils::RightFill(5, 'x', right);
+    StringUtil::RightFill(5, 'x', right);
     Check(right == "abxxx", "right fill");
 
-    Utils::RightFill(5, 'x', right);
+    StringUtil::RightFill(5, 'x', right);
     Check(right == "abxxx", "right fill does not truncate");
 
-    Utils::RightFill(2, 'x', right);
+    StringUtil::RightFill(2, 'x', right);
     Check(right == "abxxx", "right fill below current width");
 
-    Utils::RightFill(-1, 'x', right);
+    StringUtil::RightFill(-1, 'x', right);
     Check(right == "abxxx", "right fill negative width");
 
     std::string left = "ab";
-    Utils::LeftFill(5, '0', left);
+    StringUtil::LeftFill(5, '0', left);
     Check(left == "000ab", "left fill");
 
-    Utils::LeftFill(5, '0', left);
+    StringUtil::LeftFill(5, '0', left);
     Check(left == "000ab", "left fill does not truncate");
 
-    Utils::LeftFill(0, '0', left);
+    StringUtil::LeftFill(0, '0', left);
     Check(left == "000ab", "left fill non-positive width");
 
-    Check(Utils::startWith("abc", "ab"), "prefix match");
-    Check(!Utils::startWith("abc", "abcd"), "long prefix mismatch");
-    Check(Utils::startWith("abc", ""), "empty prefix");
-    Check(Utils::endWith("abc", "bc"), "suffix match");
-    Check(!Utils::endWith("abc", "abcd"), "long suffix mismatch");
-    Check(Utils::endWith("abc", ""), "empty suffix");
-    Check(Utils::equalWith("abc", "abc"), "equal strings");
-    Check(!Utils::equalWith("abc", "abd"), "different strings");
+    Check(StringUtil::StartWith("abc", "ab"), "prefix match");
+    Check(!StringUtil::StartWith("abc", "abcd"), "long prefix mismatch");
+    Check(StringUtil::StartWith("abc", ""), "empty prefix");
+    Check(StringUtil::EndWith("abc", "bc"), "suffix match");
+    Check(!StringUtil::EndWith("abc", "abcd"), "long suffix mismatch");
+    Check(StringUtil::EndWith("abc", ""), "empty suffix");
+    Check(StringUtil::EqualWith("abc", "abc"), "equal strings");
+    Check(!StringUtil::EqualWith("abc", "abd"), "different strings");
 }
 
 void TestSplit()
@@ -252,7 +256,7 @@ void TestCodeConvert()
 {
     char gb2312[] = "\xB2\xE2\xCA\xD4";
     char output[64] = {};
-    Check(Utils::CodeConvert(gb2312, sizeof(gb2312), output, sizeof(output),
+    Check(StringUtil::CodeConvert(gb2312, sizeof(gb2312), output, sizeof(output),
                              "gb2312", "utf-8") == 0,
           "GB2312 to UTF-8 conversion");
     Check(std::strcmp(output, "\xE6\xB5\x8B\xE8\xAF\x95") == 0,
@@ -260,7 +264,7 @@ void TestCodeConvert()
 
     char shortInput[] = "AB";
     char shortOutput[2] = {'x', 'x'};
-    Check(Utils::CodeConvert(shortInput, sizeof(shortInput), shortOutput,
+    Check(StringUtil::CodeConvert(shortInput, sizeof(shortInput), shortOutput,
                              sizeof(shortOutput), "gb2312", "utf-8") == -1,
           "insufficient output buffer returns failure");
     Check(shortOutput[sizeof(shortOutput) - 1] == '\0',
@@ -268,18 +272,18 @@ void TestCodeConvert()
 
     char invalidInput[] = {'\xFF', '\0'};
     char invalidOutput[16] = {};
-    Check(Utils::CodeConvert(invalidInput, sizeof(invalidInput), invalidOutput,
+    Check(StringUtil::CodeConvert(invalidInput, sizeof(invalidInput), invalidOutput,
                              sizeof(invalidOutput), "gb2312", "utf-8") == -1,
           "invalid input sequence returns failure");
     Check(invalidOutput[sizeof(invalidOutput) - 1] == '\0',
           "failed conversion output is null terminated");
 
-    Check(Utils::CodeConvert(gb2312, sizeof(gb2312), output, sizeof(output),
+    Check(StringUtil::CodeConvert(gb2312, sizeof(gb2312), output, sizeof(output),
                              "not-a-charset", "utf-8") == -1,
           "invalid source charset returns failure");
     Check(output[0] == '\0',
           "invalid charset clears conversion output");
-    Check(Utils::CodeConvert(gb2312, sizeof(gb2312), NULL, 0, "gb2312",
+    Check(StringUtil::CodeConvert(gb2312, sizeof(gb2312), NULL, 0, "gb2312",
                              "utf-8") == -1,
           "null output buffer returns failure");
 }
@@ -297,12 +301,12 @@ void TestConcurrentFormatting()
         threads.emplace_back([&valid]() {
             for (int iteration = 0; iteration < kIterations; ++iteration)
             {
-                std::string seconds = Utils::getCurrentTimeSec();
-                std::string milliseconds = Utils::getCurrentTimeMs();
-                std::string microseconds = Utils::getCurrentTimeUs();
-                std::string nanoseconds = Utils::getCurrentTimeNs();
-                std::string day = Utils::getCurrentDay();
-                std::string numberDay = Utils::getCurrentNumberDay();
+                std::string seconds = TimeUtil::GetCurrentTimeSec();
+                std::string milliseconds = TimeUtil::GetCurrentTimeMs();
+                std::string microseconds = TimeUtil::GetCurrentTimeUs();
+                std::string nanoseconds = TimeUtil::GetCurrentTimeNs();
+                std::string day = TimeUtil::GetCurrentDay();
+                std::string numberDay = TimeUtil::GetCurrentNumberDay();
 
                 if (!IsTimestamp(seconds, 0) ||
                     !IsTimestamp(milliseconds, 3) ||

@@ -4,7 +4,6 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-function"
 #endif
-#include "MarketData.hpp"
 #include "PackMessage.hpp"
 #if defined(__GNUC__)
 #pragma GCC diagnostic pop
@@ -28,7 +27,7 @@
 namespace
 {
 
-using FutureMarketData = MarketData::TFutureMarketData;
+using FutureMarketData = Message::TFutureMarketData;
 using OrderRequest = Message::TOrderRequest;
 using MessageRef = PerfUtil::MessageRef;
 

@@ -4,7 +4,7 @@ extern Utils::Logger *gLogger;
 
 HPPackServer::ConnectionMapT HPPackServer::m_sConnections;
 HPPackServer::ConnectionMapT HPPackServer::m_newConnections;
-Utils::LockFreeQueue<Message::PackMessage> HPPackServer::m_PackMessageQueue(1 << 10);
+PerfUtil::LockFreeQueue<Message::PackMessage> HPPackServer::m_PackMessageQueue(1 << 10);
 
 HPPackServer::HPPackServer(const char *ip, unsigned int port)
 {

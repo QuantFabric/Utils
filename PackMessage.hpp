@@ -1,7 +1,9 @@
 #ifndef PACKMESSAGE_HPP
 #define PACKMESSAGE_HPP
+#include <cstdint>
 #include <string>
-#include "MarketData.hpp"
+#include <stdint.h>
+
 
 namespace Message
 {
@@ -28,6 +30,387 @@ namespace Message
 #define PLUGIN_PERMISSION        "Permission"
 
 #define PLUGIN_LIST             "Market|OrderManager|EventLog|Monitor|RiskJudge|FutureAnalysis|StockAnalysis|Permission"
+
+
+enum EExchange
+{
+    SSE = 100,
+    SZE = 101,
+    CFFEX = 102,
+    SHFE = 103,
+    DCE = 104,
+    ZCZE = 105,
+    INE = 106, 
+    BSE = 107,
+    GFEX = 108,
+};
+
+struct TFutureMarketData
+{
+    char Colo[16];
+    char Broker[16];
+    char Ticker[20]; // 商品组合合约长度可能大于16字节
+    uint8_t ExchangeID;
+    int32_t LastTick;
+    int32_t Tick;
+    char TradingDay[16];
+    char ActionDay[16];
+    int64_t UpdateTime;
+    int32_t MillSec;
+    double LastPrice;
+    int32_t Volume;
+    double Turnover;
+    double OpenPrice;
+    double ClosePrice;
+    double PreClosePrice;
+    double SettlementPrice;
+    double PreSettlementPrice;
+    double OpenInterest;
+    double PreOpenInterest;
+    double CurrDelta;
+    double PreDelta;
+    double HighestPrice;
+    double LowestPrice;
+    double UpperLimitPrice;
+    double LowerLimitPrice;
+    double AveragePrice;
+    double BidPrice1;
+    int32_t BidVolume1;
+    double AskPrice1;
+    int32_t AskVolume1;
+    double BidPrice2;
+    int32_t BidVolume2;
+    double AskPrice2;
+    int32_t AskVolume2;
+    double BidPrice3;
+    int32_t BidVolume3;
+    double AskPrice3;
+    int32_t AskVolume3;
+    double BidPrice4;
+    int32_t BidVolume4;
+    double AskPrice4;
+    int32_t AskVolume4;
+    double BidPrice5;
+    int32_t BidVolume5;
+    double AskPrice5;
+    int32_t AskVolume5;
+    int32_t ErrorID;
+    uint64_t RecvMarketTime;  
+};
+
+typedef TFutureMarketData TSpotMarketData;
+
+struct TStockMarketData
+{
+    char Colo[16];
+    char Broker[16];
+    char Ticker[20]; // 商品组合合约长度可能大于16字节
+    char ExchangeID[16];
+    int32_t LastTick;
+    int32_t Tick;
+    char UpdateTime[32];
+    int32_t MillSec;
+    double LastPrice;
+    int32_t Volume;
+    double Turnover;
+    double PreSettlementPrice;
+    double PreClosePrice;
+    double OpenInterest;
+    double OpenPrice;
+    double HighestPrice;
+    double LowestPrice;
+    double UpperLimitPrice;
+    double LowerLimitPrice;
+    double BidPrice[10];
+    int32_t BidVolume[10];
+    double AskPrice[10];
+    int32_t AskVolume[10];
+    int32_t ErrorID;
+    char RecvLocalTime[32];
+};
+
+static bool Check(TFutureMarketData& data)
+{
+    bool ret = true;
+    if(data.LastPrice > 1e15)
+    {
+        data.LastPrice = 0;
+        ret = false;
+    }
+    if(data.Turnover > 1e15)
+    {
+        data.Turnover = 0;
+        ret = false;
+    }
+    if(data.Volume == 0)
+    {
+        ret = false;
+    }
+    if(data.OpenPrice > 1e15)
+    {
+        data.OpenPrice = 0;
+        ret = false;
+    }
+    if(data.SettlementPrice > 1e15)
+    {
+        data.SettlementPrice = 0;
+    }
+    if(data.PreSettlementPrice > 1e15)
+    {
+        data.PreSettlementPrice = 0;
+    }
+    if(data.ClosePrice > 1e15)
+    {
+        data.ClosePrice = 0;
+    }
+    if(data.PreClosePrice > 1e15)
+    {
+        data.PreClosePrice = 0;
+    }
+    if(data.OpenInterest > 1e15)
+    {
+        data.OpenInterest = 0;
+    }
+    if(data.PreOpenInterest > 1e15)
+    {
+        data.PreOpenInterest = 0;
+    }
+    if(data.CurrDelta > 1e15)
+    {
+        data.CurrDelta = 0;
+    }
+    if(data.PreDelta > 1e15)
+    {
+        data.PreDelta = 0;
+    }
+    if(data.HighestPrice > 1e15)
+    {
+        data.HighestPrice = 0;
+    }
+    if(data.LowestPrice > 1e15)
+    {
+        data.LowestPrice = 0;
+    }
+    if(data.UpperLimitPrice > 1e15)
+    {
+        data.UpperLimitPrice = 0;
+    }
+    if(data.LowerLimitPrice > 1e15)
+    {
+        data.LowerLimitPrice = 0;
+    }
+    if(data.AveragePrice > 1e15)
+    {
+        data.AveragePrice = 0;
+    }
+    if(data.BidPrice1 > 1e15) data.BidPrice1 = 0;
+    if(data.BidPrice2 > 1e15) data.BidPrice2 = 0;
+    if(data.BidPrice3 > 1e15) data.BidPrice3 = 0;
+    if(data.BidPrice4 > 1e15) data.BidPrice4 = 0;
+    if(data.BidPrice5 > 1e15) data.BidPrice5 = 0;
+    if(data.AskPrice1 > 1e15) data.AskPrice1 = 0;
+    if(data.AskPrice2 > 1e15) data.AskPrice2 = 0;
+    if(data.AskPrice3 > 1e15) data.AskPrice3 = 0;
+    if(data.AskPrice4 > 1e15) data.AskPrice4 = 0;
+    if(data.AskPrice5 > 1e15) data.AskPrice5 = 0;
+    return ret;
+}
+
+
+struct PriceLevel
+{
+    double Price;
+    double Volume;
+};
+
+
+struct TSSEHeader
+{
+    uint32_t SeqNum;
+    uint8_t MsgType;
+    uint16_t MsgLen;
+    uint8_t ExchangeID;
+    uint16_t Year;
+    uint8_t Month;
+    uint8_t Day;
+    uint32_t SendTime;
+    uint8_t CategoryID;
+    uint32_t MsgSeqID;
+    uint8_t SeqLostFlag; // 1=有丢包，0=没有丢包
+};
+
+struct TSSEIndex
+{
+    TSSEHeader Header;
+    uint32_t QuoteUpdateTime;
+    char Symbol[9];
+    uint8_t SecuType; // 0=指数， 10=其他
+    double PrevClose;
+    double OpenPrice;
+    double TotalValue;
+    double HighPrice;
+    double LowPrice;
+    double LastPrice;
+    double TotalVolume;
+    double ClosePrice;
+    uint64_t RecvMarketTime;
+};
+
+struct TSSETickOrder
+{
+    TSSEHeader Header;
+    uint32_t OrderIndex;
+    uint32_t ChannelID;
+    char Symbol[9];
+    uint32_t OrderTime;
+    uint8_t OrderType;
+    int64_t OrderNo;
+    double OrderPrice;
+    double Balance;
+    uint8_t OrderBSFlag;
+    uint64_t BizIndex;
+    uint64_t RecvMarketTime;
+};
+
+struct TSSETickTrade
+{
+    TSSEHeader Header;
+    uint32_t TradeIndex;
+    uint32_t ChannelID;
+    char Symbol[9];
+    uint32_t TradeTime;
+    double TradePrice;
+    double TradeVolume;
+    double TradeValue;
+    uint64_t TradeBuyNo;
+    uint64_t TradeSellNo;
+    uint8_t TradeBSFlag;
+    uint64_t BizIndex;
+    uint64_t RecvMarketTime;
+};
+
+struct TSSESnapShot
+{
+    TSSEHeader Header;
+    uint32_t QuoteUpdateTime;
+    char Symbol[9];
+    uint8_t SecuType; 
+    uint8_t DataType;
+    double PrevClose;
+    double OpenPrice;
+    double HighPrice;
+    double LowPrice;
+    double LastPrice;
+    double ClosePrice;
+    uint8_t InstrumentStatus;
+    uint8_t TradingStatus;
+    uint32_t TradesNumber;
+    double TotalVolume;
+    double TotalValue;
+    double TotalBidQty;
+    double WeightedAvgBidPx;
+    double TotalAskQty;
+    double WeightedAvgAskPx;
+    uint32_t YieldToMaturity;
+    uint8_t BidDepth;
+    uint8_t AskDepth;
+    PriceLevel Bids[10];
+    PriceLevel Asks[10];
+    uint64_t RecvMarketTime;
+};
+
+struct TSZEHeader
+{
+    uint32_t SeqNum;
+    uint8_t MsgType;
+    uint8_t SecuType;
+    uint8_t SubSecuType;
+    char Symbol[9];
+    uint8_t ExchangeID;
+    uint64_t QuoteUpdateTime;
+    uint16_t ChannelNo;
+    int64_t SequenceNum;
+    int32_t MDStreamID;
+};
+
+struct TSZEIndex
+{
+    TSZEHeader Header;
+    int64_t TradesNumber;
+    double TotalVolume;
+    double TotolValue;
+    double LastPrice;
+    double PrevClose;
+    double OpenPrice;
+    double HighPrice;
+    double LowPrice;
+    double ClosePrice;
+    uint64_t RecvMarketTime;
+};
+
+struct TSZETickOrder
+{
+    TSZEHeader Header;
+    double Price;
+    double Volume;
+    char Side;
+    char OrderType;
+    uint64_t RecvMarketTime;
+};
+
+struct TSZETickTrade
+{
+    TSZEHeader Header;
+    uint64_t TradeBuyNo;
+    uint64_t TradeSellNo;
+    double TradePrice;
+    double TradeVolume;
+    char ExecType;
+    uint64_t RecvMarketTime;
+};
+
+struct TSZESnapShot
+{
+    TSZEHeader Header;
+    uint8_t TradingPhaseCode;
+    uint64_t TradesNumber;
+    double TotalVolume;
+    double TotalValue;
+    double PrevClose;
+    double LastPrice;
+    double OpenPrice;
+    double HighPrice;
+    double LowPrice;
+    double ClosePrice;
+    double TotalBidWVP;
+    double TotalBidQty;
+    double TotalAskWVP;
+    double TotalAskQty;
+    double LPV;
+    double IOPV;
+    double UpperLimitPrice;
+    double LowerLimitPrice;
+    double OpenInterest;
+    PriceLevel Bids[10];
+    PriceLevel Asks[10];
+    uint64_t RecvMarketTime;
+};
+
+struct TOrderBook
+{
+    char Ticker[20];
+    uint64_t Tick;
+    double LastPrice;
+    int64_t Volume;
+    double Turnover;
+    int64_t TotalTrades;
+    double BidPrice[10];
+    int BidVolume[10];
+    double AskPrice[10];
+    int AskVolume[10];
+    uint64_t UpdateTime;
+    uint64_t RecvMarketTime;
+};
 
 struct TTest
 {
@@ -86,19 +469,8 @@ struct TLoginResponse
     char Plugins[400];
     char Messages[400];
     char UpdateTime[32];
-    int ErrorID;
+    int32_t ErrorID;
     char ErrorMsg[64];
-};
-
-enum EExchange
-{
-    ESHSE = 01,
-    ESZSE = 02,
-    EBJSE = 03,
-    ECFFEX = 11,
-    EDCE = 12,
-    ECZCE = 13,
-    ESHFE = 14,
 };
 
 enum EBusinessType
@@ -174,17 +546,17 @@ struct TOrderRequest
     uint8_t Direction;
     uint8_t Offset;
     uint8_t RiskStatus;
-    int OrderToken;
-    int EngineID;
-    int UserReserved1;
-    int UserReserved2;
+    int32_t OrderToken;
+    int32_t EngineID;
+    int32_t UserReserved1;
+    int32_t UserReserved2;
     double Price;
-    int Volume;
+    int32_t Volume;
     char RecvMarketTime[32];
     char SendTime[32];
     char RiskID[16];
     char Trader[16];
-    int ErrorID;
+    int32_t ErrorID;
     char ErrorMsg[256];
     char UpdateTime[32];
 };
@@ -196,11 +568,11 @@ struct TActionRequest
     char OrderRef[32];
     char ExchangeID[16];
     uint8_t BusinessType;
-    int EngineID;
+    int32_t EngineID;
     uint8_t RiskStatus;
     char Trader[16];
     char RiskID[16];
-    int ErrorID;
+    int32_t ErrorID;
     char ErrorMsg[256];
     char UpdateTime[32];
 };
@@ -259,20 +631,20 @@ struct TOrderStatus
     char OrderRef[32];
     char OrderSysID[32];
     char OrderLocalID[32];
-    int OrderToken;
-    int EngineID;
-    int UserReserved1;
-    int UserReserved2;
+    int32_t OrderToken;
+    int32_t EngineID;
+    int32_t UserReserved1;
+    int32_t UserReserved2;
     uint8_t OrderType;
     uint8_t OrderSide;
     uint8_t OrderStatus;
     double SendPrice;
-    unsigned int SendVolume;
-    unsigned int TotalTradedVolume;
+    uint32_t SendVolume;
+    uint32_t TotalTradedVolume;
     double TradedAvgPrice;
-    unsigned int TradedVolume;
+    uint32_t TradedVolume;
     double TradedPrice;
-    unsigned int CanceledVolume;
+    uint32_t CanceledVolume;
     double Commission;
     char RecvMarketTime[32];
     char SendTime[32];
@@ -281,7 +653,7 @@ struct TOrderStatus
     char ExchangeACKTime[32];
     char RiskID[16];
     char Trader[16];
-    int ErrorID;
+    int32_t ErrorID;
     char ErrorMsg[256];
     char UpdateTime[32];
 };
@@ -345,36 +717,36 @@ struct TAccountFund
 
 struct TFuturePosition
 {
-    int LongTdVolume;
-    int LongYdVolume;
-    int LongOpenVolume;
-    int LongOpeningVolume;
-    int LongClosingTdVolume;
-    int LongClosingYdVolume;
-    int ShortTdVolume;
-    int ShortYdVolume;
-    int ShortOpenVolume;
-    int ShortOpeningVolume;
-    int ShortClosingTdVolume;
-    int ShortClosingYdVolume;
+    int32_t LongTdVolume;
+    int32_t LongYdVolume;
+    int32_t LongOpenVolume;
+    int32_t LongOpeningVolume;
+    int32_t LongClosingTdVolume;
+    int32_t LongClosingYdVolume;
+    int32_t ShortTdVolume;
+    int32_t ShortYdVolume;
+    int32_t ShortOpenVolume;
+    int32_t ShortOpeningVolume;
+    int32_t ShortClosingTdVolume;
+    int32_t ShortClosingYdVolume;
 };
 
 struct TStockPosition
 {
-    int LongYdPosition; // 日初可用持仓
-    int LongPosition; // 当前总持仓
-    int LongTdBuy; // 今日买入量
-    int LongTdSell; // 今日卖出量
-    int MarginYdPosition; // 日初可用融资负债数量 
-    int MarginPosition; // 融资负债数量;
-    int MarginTdBuy; // 融资今日买入数量
-    int MarginTdSell; // 今日卖券还款数量
-    int ShortYdPosition; // 日初融券负债可用数量 
-    int ShortPosition; // 融券负债数量
-    int ShortTdSell; // 今日融券卖出数量
-    int ShortTdBuy; // 今日买券还券数量
-    int ShortDirectRepaid; // 直接还券数量
-    int SpecialPositionAvl; // 融券专项证券头寸可用数量
+    int32_t LongYdPosition; // 日初可用持仓
+    int32_t LongPosition; // 当前总持仓
+    int32_t LongTdBuy; // 今日买入量
+    int32_t LongTdSell; // 今日卖出量
+    int32_t MarginYdPosition; // 日初可用融资负债数量 
+    int32_t MarginPosition; // 融资负债数量;
+    int32_t MarginTdBuy; // 融资今日买入数量
+    int32_t MarginTdSell; // 今日卖券还款数量
+    int32_t ShortYdPosition; // 日初融券负债可用数量 
+    int32_t ShortPosition; // 融券负债数量
+    int32_t ShortTdSell; // 今日融券卖出数量
+    int32_t ShortTdBuy; // 今日买券还券数量
+    int32_t ShortDirectRepaid; // 直接还券数量
+    int32_t SpecialPositionAvl; // 融券专项证券头寸可用数量
 };
 
 struct TAccountPosition
@@ -435,7 +807,7 @@ struct TEventLog
     char ExchangeID[16];
     char App[32];
     char Event[400];
-    int Level;
+    int32_t Level;
     char UpdateTime[32];
 };
 
@@ -528,26 +900,26 @@ struct TRiskReport
     char RiskID[16];
     char Trader[32];
     //  RiskLimitTable
-    int FlowLimit;
-    int CancelCount;
-    int CancelLimit;
-    int OrderCount;
-    int OrderLimit;
-    int OrderCancelLimit;
+    int32_t FlowLimit;
+    int32_t CancelCount;
+    int32_t CancelLimit;
+    int32_t OrderCount;
+    int32_t OrderLimit;
+    int32_t OrderCancelLimit;
     // PositionLimitTable
-    int EngineID;
-    int LongVolume;
-    int ShortVolume;
-    int LongLimit;
-    int ShortLimit;
-    int ExposureLowerLimit;
-    int ExposureUpperLimit;
+    int32_t EngineID;
+    int32_t LongVolume;
+    int32_t ShortVolume;
+    int32_t LongLimit;
+    int32_t ShortLimit;
+    int32_t ExposureLowerLimit;
+    int32_t ExposureUpperLimit;
     // AccountLockedTable
-    int LockSide;
+    int32_t LockSide;
     // common
     char Event[400];
     char UpdateTime[32];
-    int ErrorID;
+    int32_t ErrorID;
 };
 
 struct TLoadAverage
@@ -555,7 +927,7 @@ struct TLoadAverage
     double Min1;
     double Min5;
     double Min15;
-    int CPUS;
+    int32_t CPUS;
 };
 
 struct TCPUUsage
@@ -602,7 +974,7 @@ struct TAppStatus
     char Colo[16];
     char Account[16];
     char AppName[32];
-    int PID;
+    int32_t PID;
     char Status[16];
     double UsedCPURate;
     double UsedMemSize;
@@ -631,14 +1003,22 @@ enum EMessageType
     EColoStatus = 0XFF0B,
     EAppStatus = 0XFF0C,
     EFastOrder = 0XFF0D,
-    EFutureMarketData = 0XFFB1,
-    EStockMarketData = 0XFFB2,
-    ESpotMarketData = 0XFFB3,
+    EFutureMarketData = 0XFF11,
+    EStockMarketData = 0XFF12,
+    ESpotMarketData = 0XFF13,
+    ESSEIndex = 0XFF21,
+    ESSETickOrder = 0XFF22,
+    ESSETickTrade = 0XFF23,
+    ESSESnapShot = 0XFF24,
+    ESZEIndex = 0XFF31,
+    ESZETickOrder = 0XFF32,
+    ESZETickTrade = 0XFF33,
+    ESZESnapShot = 0XFF34,
 };
 
 struct PackMessage
 {
-    unsigned int MessageType;
+    uint32_t MessageType;
     union
     {
         TTest Test;                                     // 0XFF00
@@ -655,12 +1035,20 @@ struct PackMessage
         TColoStatus ColoStatus;                         // 0XFF0B
         TAppStatus AppStatus;                           // 0XFF0C
         TFastOrder FastOrder;                           // 0XFF0D
-        MarketData::TFutureMarketData FutureMarketData; // 0XFFB1
-        MarketData::TStockMarketData StockMarketData;   // 0XFFB2
-        MarketData::TSpotMarketData SpotMarketData;     // 0XFFB1
+        TFutureMarketData FutureMarketData;             // 0XFF11
+        TStockMarketData StockMarketData;               // 0XFF12
+        TSpotMarketData SpotMarketData;                 // 0XFF13
+        TSSEIndex SSEIndex;                             // 0XFF21
+        TSSETickOrder SSETickOrder;                     // 0XFF22
+        TSSETickTrade SSETickTrade;                     // 0XFF23
+        TSSESnapShot SSESnapShot;                       // 0XFF24
+        TSZEIndex SZEIndex;                             // 0XFF31
+        TSZETickOrder SZETickOrder;                     // 0XFF32
+        TSZETickTrade SZETickTrade;                     // 0XFF33
+        TSZESnapShot SZESnapShot;                       // 0XFF34
     };
-    int ChannelID;
-    long long TimeStamp;
+    int32_t ChannelID;
+    int64_t TimeStamp;
 };
 
 }
