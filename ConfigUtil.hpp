@@ -133,12 +133,10 @@ static bool GetTodayStartMs(uint64_t& milliseconds)
     return true;
 }
 
-static bool ParseTradingPeriod(
-    std::string_view value, uint64_t dayStartMs,
-    uint32_t interval, Int64TradingPeriod& period)
+static bool ParseTradingPeriod(std::string_view value, uint64_t dayStartMs, Int64TradingPeriod& period)
 {
     const size_t separator = value.find('-');
-    if(interval == 0 || separator == std::string_view::npos)
+    if(separator == std::string_view::npos)
     {
         return false;
     }
@@ -157,8 +155,8 @@ static bool ParseTradingPeriod(
     {
         end += 24ULL * 60 * 60 * 1000;
     }
-    period.first = start / interval;
-    period.second = end / interval;
+    period.first = start;
+    period.second = end;
     return true;
 }
 
@@ -199,6 +197,15 @@ struct HFTraderConfig
     string RiskID;
     string CPUSET;
     bool AutoTrade = false;
+    string FutureL2;
+    string SSEIndex;
+    string SSETickOrder;
+    string SSETickTrade;
+    string SSESnapShot;
+    string SZEIndex;
+    string SZETickOrder;
+    string SZETickTrade;
+    string SZESnapShot;
     std::vector<StrategyProperty> StrategyList;
 };
 
@@ -239,6 +246,15 @@ static bool LoadHFTraderConfig(const char *yml, HFTraderConfig& ret, string& out
         loaded.RiskID = sourceConfig["RiskID"].as<string>();
         loaded.CPUSET = sourceConfig["CPUSET"].as<string>();
         loaded.AutoTrade = sourceConfig["AutoTrade"].as<bool>();
+        loaded.FutureL2 = sourceConfig["FutureL2"].as<string>();
+        loaded.SSEIndex = sourceConfig["SSEIndex"].as<string>();
+        loaded.SSETickOrder = sourceConfig["SSETickOrder"].as<string>();
+        loaded.SSETickTrade = sourceConfig["SSETickTrade"].as<string>();
+        loaded.SSESnapShot = sourceConfig["SSESnapShot"].as<string>();
+        loaded.SZEIndex = sourceConfig["SZEIndex"].as<string>();
+        loaded.SZETickOrder = sourceConfig["SZETickOrder"].as<string>();
+        loaded.SZETickTrade = sourceConfig["SZETickTrade"].as<string>();
+        loaded.SZESnapShot = sourceConfig["SZESnapShot"].as<string>();
 
         YAML::Node StrategyListNode = sourceConfig["StrategyList"];
         loaded.StrategyList.reserve(StrategyListNode.size());
@@ -271,7 +287,7 @@ static bool LoadHFTraderConfig(const char *yml, HFTraderConfig& ret, string& out
             {
                 const string periodText = SectionPeriodNode[j].as<string>();
                 Int64TradingPeriod intPeriod;
-                if(!ParseTradingPeriod(periodText, dayStartMs, Strategy.Interval, intPeriod))
+                if(!ParseTradingPeriod(periodText, dayStartMs, intPeriod))
                 {
                     out = "Invalid strategy trading period: " + periodText;
                     return false;
@@ -310,7 +326,7 @@ static bool LoadCTPMarkeConfig(const char *yml, CTPMarketConfig& ret, string& ou
     {
         out.clear();
         YAML::Node config = YAML::LoadFile(yml);
-        YAML::Node ctpSourceConfig = config["CTPMarketSource"];
+        YAML::Node ctpSourceConfig = config["CTPMarketConfig"];
         ret.FrontAddr = ctpSourceConfig["FrontAddr"].as<string>();
         ret.BrokerID = ctpSourceConfig["BrokerID"].as<string>();
         ret.Account = ctpSourceConfig["Account"].as<string>();
@@ -349,7 +365,7 @@ static bool LoadREMMarkeConfig(const char *yml, REMMarketConfig& ret, string& ou
     {
         out.clear();
         YAML::Node config = YAML::LoadFile(yml);
-        YAML::Node remSourceConfig = config["REMMarketSource"];
+        YAML::Node remSourceConfig = config["REMMarketConfig"];
         ret.Account = remSourceConfig["Account"].as<string>();
         ret.Password = remSourceConfig["Password"].as<string>();
         ret.FrontIP = remSourceConfig["FrontIP"].as<string>();
@@ -383,7 +399,7 @@ static bool LoadRawMarketConfig(const char *yml, RawMarkeConfig& ret, string& ou
     {
         out.clear();
         YAML::Node config = YAML::LoadFile(yml);
-        YAML::Node remSourceConfig = config["RawMarketSource"];
+        YAML::Node remSourceConfig = config["RawMarkeConfig"];
         ret.Source = remSourceConfig["Source"].as<string>();
         ret.BinPath = remSourceConfig["BinPath"].as<string>();
         ret.TickerListPath = remSourceConfig["TickerListPath"].as<string>();
@@ -411,7 +427,7 @@ static bool LoadCrawlerMarketConfig(const char *yml, CrawlerMarketConfig& ret, s
     {
         out.clear();
         YAML::Node config = YAML::LoadFile(yml);
-        YAML::Node SourceConfig = config["CrawlerMarketSource"];
+        YAML::Node SourceConfig = config["CrawlerMarketConfig"];
         ret.Source = SourceConfig["Source"].as<string>();
         ret.TimeOut = SourceConfig["TimeOut"].as<int>();
         ret.Script = SourceConfig["Script"].as<string>();
@@ -643,7 +659,7 @@ static bool LoadREMTraderConfig(const char *yml, REMTraderConfig& ret, string& o
     {
         out.clear();
         YAML::Node config = YAML::LoadFile(yml);
-        YAML::Node sourceConfig = config["REMConfig"];
+        YAML::Node sourceConfig = config["REMTraderConfig"];
         ret.TradeServerIP = sourceConfig["TradeServerIP"].as<string>();
         ret.TradeServerPort = sourceConfig["TradeServerPort"].as<int>();
         ret.TradeServerUDPPort = sourceConfig["TradeServerUDPPort"].as<int>();
@@ -676,7 +692,7 @@ static bool LoadCTPTraderConfig(const char *yml, CTPTraderConfig& ret, string& o
     {
         out.clear();
         YAML::Node config = YAML::LoadFile(yml);
-        YAML::Node sourceConfig = config["CTPConfig"];
+        YAML::Node sourceConfig = config["CTPTraderConfig"];
         ret.FrontAddr = sourceConfig["FrontAddr"].as<string>();
         ret.IsProductionMode = sourceConfig["IsProductionMode"].as<bool>();
     }
@@ -700,7 +716,7 @@ static bool LoadYDTraderConfig(const char *yml, YDTraderConfig& ret, string& out
     {
         out.clear();
         YAML::Node config = YAML::LoadFile(yml);
-        YAML::Node sourceConfig = config["YDConfig"];
+        YAML::Node sourceConfig = config["YDTraderConfig"];
         ret.APIConfig = sourceConfig["APIConfig"].as<string>();
     }
     catch(YAML::Exception& e)
@@ -727,7 +743,7 @@ static bool LoadXTPTraderConfig(const char *yml, XTPTraderConfig& ret, string& o
     {
         out.clear();
         YAML::Node config = YAML::LoadFile(yml);
-        YAML::Node sourceConfig = config["XTPConfig"];
+        YAML::Node sourceConfig = config["XTPTraderConfig"];
         ret.TradeServerIP = sourceConfig["TradeServerIP"].as<string>();
         ret.TradeServerPort = sourceConfig["TradeServerPort"].as<uint32_t>();
         ret.ClientID = sourceConfig["ClientID"].as<uint32_t>();
@@ -757,7 +773,7 @@ static bool LoadToraTraderConfig(const char *yml, ToraTraderConfig& ret, string&
     {
         out.clear();
         YAML::Node config = YAML::LoadFile(yml);
-        YAML::Node sourceConfig = config["ToraConfig"];
+        YAML::Node sourceConfig = config["ToraTraderConfig"];
         ret.FrontAddr = sourceConfig["FrontAddr"].as<string>();
         ret.ProductInfo = sourceConfig["ProductInfo"].as<string>();
         ret.TerminalInfo = sourceConfig["TerminalInfo"].as<string>();

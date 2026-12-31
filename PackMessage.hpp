@@ -48,11 +48,8 @@ enum EExchange
 struct TFutureMarketData
 {
     char Colo[16];
-    char Broker[16];
+    char ExchangeID[16];
     char Ticker[20]; // 商品组合合约长度可能大于16字节
-    uint8_t ExchangeID;
-    int32_t LastTick;
-    int32_t Tick;
     char TradingDay[16];
     char ActionDay[16];
     int64_t UpdateTime;
@@ -69,8 +66,8 @@ struct TFutureMarketData
     double PreOpenInterest;
     double CurrDelta;
     double PreDelta;
-    double HighestPrice;
-    double LowestPrice;
+    double HighPrice;
+    double LowPrice;
     double UpperLimitPrice;
     double LowerLimitPrice;
     double AveragePrice;
@@ -97,125 +94,6 @@ struct TFutureMarketData
     int32_t ErrorID;
     uint64_t RecvMarketTime;  
 };
-
-typedef TFutureMarketData TSpotMarketData;
-
-struct TStockMarketData
-{
-    char Colo[16];
-    char Broker[16];
-    char Ticker[20]; // 商品组合合约长度可能大于16字节
-    char ExchangeID[16];
-    int32_t LastTick;
-    int32_t Tick;
-    char UpdateTime[32];
-    int32_t MillSec;
-    double LastPrice;
-    int32_t Volume;
-    double Turnover;
-    double PreSettlementPrice;
-    double PreClosePrice;
-    double OpenInterest;
-    double OpenPrice;
-    double HighestPrice;
-    double LowestPrice;
-    double UpperLimitPrice;
-    double LowerLimitPrice;
-    double BidPrice[10];
-    int32_t BidVolume[10];
-    double AskPrice[10];
-    int32_t AskVolume[10];
-    int32_t ErrorID;
-    char RecvLocalTime[32];
-};
-
-static bool Check(TFutureMarketData& data)
-{
-    bool ret = true;
-    if(data.LastPrice > 1e15)
-    {
-        data.LastPrice = 0;
-        ret = false;
-    }
-    if(data.Turnover > 1e15)
-    {
-        data.Turnover = 0;
-        ret = false;
-    }
-    if(data.Volume == 0)
-    {
-        ret = false;
-    }
-    if(data.OpenPrice > 1e15)
-    {
-        data.OpenPrice = 0;
-        ret = false;
-    }
-    if(data.SettlementPrice > 1e15)
-    {
-        data.SettlementPrice = 0;
-    }
-    if(data.PreSettlementPrice > 1e15)
-    {
-        data.PreSettlementPrice = 0;
-    }
-    if(data.ClosePrice > 1e15)
-    {
-        data.ClosePrice = 0;
-    }
-    if(data.PreClosePrice > 1e15)
-    {
-        data.PreClosePrice = 0;
-    }
-    if(data.OpenInterest > 1e15)
-    {
-        data.OpenInterest = 0;
-    }
-    if(data.PreOpenInterest > 1e15)
-    {
-        data.PreOpenInterest = 0;
-    }
-    if(data.CurrDelta > 1e15)
-    {
-        data.CurrDelta = 0;
-    }
-    if(data.PreDelta > 1e15)
-    {
-        data.PreDelta = 0;
-    }
-    if(data.HighestPrice > 1e15)
-    {
-        data.HighestPrice = 0;
-    }
-    if(data.LowestPrice > 1e15)
-    {
-        data.LowestPrice = 0;
-    }
-    if(data.UpperLimitPrice > 1e15)
-    {
-        data.UpperLimitPrice = 0;
-    }
-    if(data.LowerLimitPrice > 1e15)
-    {
-        data.LowerLimitPrice = 0;
-    }
-    if(data.AveragePrice > 1e15)
-    {
-        data.AveragePrice = 0;
-    }
-    if(data.BidPrice1 > 1e15) data.BidPrice1 = 0;
-    if(data.BidPrice2 > 1e15) data.BidPrice2 = 0;
-    if(data.BidPrice3 > 1e15) data.BidPrice3 = 0;
-    if(data.BidPrice4 > 1e15) data.BidPrice4 = 0;
-    if(data.BidPrice5 > 1e15) data.BidPrice5 = 0;
-    if(data.AskPrice1 > 1e15) data.AskPrice1 = 0;
-    if(data.AskPrice2 > 1e15) data.AskPrice2 = 0;
-    if(data.AskPrice3 > 1e15) data.AskPrice3 = 0;
-    if(data.AskPrice4 > 1e15) data.AskPrice4 = 0;
-    if(data.AskPrice5 > 1e15) data.AskPrice5 = 0;
-    return ret;
-}
-
 
 struct PriceLevel
 {
@@ -1004,8 +882,6 @@ enum EMessageType
     EAppStatus = 0XFF0C,
     EFastOrder = 0XFF0D,
     EFutureMarketData = 0XFF11,
-    EStockMarketData = 0XFF12,
-    ESpotMarketData = 0XFF13,
     ESSEIndex = 0XFF21,
     ESSETickOrder = 0XFF22,
     ESSETickTrade = 0XFF23,
@@ -1036,8 +912,6 @@ struct PackMessage
         TAppStatus AppStatus;                           // 0XFF0C
         TFastOrder FastOrder;                           // 0XFF0D
         TFutureMarketData FutureMarketData;             // 0XFF11
-        TStockMarketData StockMarketData;               // 0XFF12
-        TSpotMarketData SpotMarketData;                 // 0XFF13
         TSSEIndex SSEIndex;                             // 0XFF21
         TSSETickOrder SSETickOrder;                     // 0XFF22
         TSSETickTrade SSETickTrade;                     // 0XFF23
